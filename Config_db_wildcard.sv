@@ -71,7 +71,7 @@ class my_driver extends uvm_driver #(my_sequence_item);
   
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    if(!uvm_config_db #(my_agent_config)::set(this,"","cfg",cfg))
+    if(!uvm_config_db #(my_agent_config)::get(this,"","cfg",cfg))
       `uvm_fatal("Driver", "Config_db not found")
       
       $display("data_a:%0d",cfg.data_a);
@@ -91,7 +91,7 @@ class my_monitor extends uvm_monitor;
   function void build_phase(uvm_phase phase);
     super.build_phase(phase)  
       
-    if(!uvm_config_db #(my_agent_config)::set(this,"","cfg",cfg))
+    if(!uvm_config_db #(my_agent_config)::get(this,"","cfg",cfg))
       `uvm_fatal("Monitor", "Config_db not found")
       
       $display("data_b:%0d",cfg.data_b)
