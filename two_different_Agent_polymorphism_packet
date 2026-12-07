@@ -1,0 +1,89 @@
+`include "macros.svh"
+ import uvm_pkg::*;
+
+class packet extends uvm_sequence_item;
+  `uvm_object_utils(packet)
+  rand bit[7:0]data;
+   
+  function new(string name= "packet");
+    super.new(name);
+  endfunction
+endclass
+
+class new_packet extends packet;
+  `uvm_object_utils(new_packet)
+   
+  contraint error_data {data == 8'hff}
+  function new(string name = "new_packet");
+    super.new(name);
+  endfunction
+endclass
+
+class my_sequencer extends uvm_sequencer#(packet);
+  `uvm_component_utils(my_sequencer)
+  packet pkt;
+    
+  function new(string name = "my_Sequencer", uvm_component parent = null);
+    super.new(name,parent);
+  endfunction
+  
+  virtual function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    pkt = packet::type_id::create("pkt",this);
+    if(!pkt.randomize())
+      `uvm_fatal("SEQ", "data not randomize")
+      endfunction
+      endclass
+      
+      class my_agent extends uvm_agent;
+        `uvm_component_utils(my_agent)
+      my_sequencer seq;
+        function new(string name = "my_agent", uvm_component parent = null);
+          super.new(name,parent);
+        endfunction
+        
+        virtual function void build_phase(uvm_phase phase)
+          super.build_phase(phase);
+          seq = my_sequencer::type_id::create("seq",this);
+        endfunction
+      endclass
+   
+    class my_env extends uvm_env;
+      `uvm_component_utils(my_env)
+      my_agent agent1;
+      my_agent agent2;
+      function new(string name = "my_env", uvm_component parent =null);
+        super.new(name,parent);
+      endfunction
+      
+      virtual function void build_phase(uvm_phase phase);
+        super.build_phase(phase)
+        agent1 = my_agent::type_id::create("agent1",this);
+        agent2 = my_agent::type_id::create("agent2",this);    
+      endfunction
+    endclass
+    
+    class my_test extends uvm_test;
+      
+      `uvm_component_utils(my_test)
+      function new(string name = "my_Test", uvm_component parent = null);
+        super.new(name,parent);
+      endfunction
+      my_env env;
+      virtual function void build_phase(uvm_phase phase)
+        super.build_phase(phase);
+        
+        packet::type_id::set_inst_override(
+          error_packet::get_type(),uvm_test_top.env.agent2.sequencer.pkt);
+        
+        env = my_env::type_id::create("env",this);
+      endfunction
+    endclass
+    
+    module top;
+      intial begin
+        run_test("my_test");
+      end
+    endmodule
+      
+   
